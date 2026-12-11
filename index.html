@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>공정거래 교육 출결 · 서약서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root { --red:#A50034; --red-d:#7d0027; --ink:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea; --bg:#f5f5f7; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Pretendard',-apple-system,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+  .wrap { max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--red); color:#fff; padding:22px 20px 18px; }
+  header .course { font-size:13px; opacity:.85; margin-bottom:4px; }
+  header h1 { font-size:20px; font-weight:700; }
+  .steps { display:flex; gap:6px; margin-top:14px; }
+  .steps span { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,.3); transition:.3s; }
+  .steps span.on { background:#fff; }
+  main { flex:1; padding:24px 20px 40px; }
+  .screen { display:none; animation:fade .25s; }
+  .screen.on { display:block; }
+  @keyframes fade { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  .card { background:#fff; border-radius:16px; padding:22px 20px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .title { font-size:18px; font-weight:700; margin-bottom:6px; }
+  .desc { font-size:14px; color:var(--sub); line-height:1.5; margin-bottom:20px; }
+  .idbox { display:flex; align-items:center; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; transition:.2s; }
+  .idbox:focus-within { border-color:var(--red); }
+  .idbox input { flex:1; min-width:0; border:0; outline:0; padding:15px 14px; font-size:17px; font-family:inherit; }
+  .idbox .dom { padding:0 14px; color:var(--sub); font-size:16px; white-space:nowrap; }
+  .code { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:16px; font-size:30px; font-weight:700;
+          text-align:center; letter-spacing:18px; text-indent:18px; outline:0; font-family:inherit; }
+  .code:focus { border-color:var(--red); }
+  .who { display:flex; align-items:center; gap:12px; background:var(--bg); border-radius:12px; padding:14px; margin-bottom:20px; }
+  .who .av { width:42px; height:42px; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; flex-shrink:0; }
+  .who b { font-size:16px; display:block; }
+  .who small { font-size:13px; color:var(--sub); }
+  .btn { width:100%; border:0; border-radius:12px; padding:16px; font-size:16px; font-weight:700; font-family:inherit;
+         background:var(--red); color:#fff; margin-top:16px; cursor:pointer; transition:.15s; }
+  .btn:active { background:var(--red-d); }
+  .btn:disabled { background:#c7c7cc; cursor:default; }
+  .btn.ghost { background:transparent; color:var(--sub); margin-top:8px; font-weight:500; font-size:14px; }
+  .err { color:#d70015; font-size:13px; margin-top:10px; min-height:18px; }
+
+  /* 서약서 */
+  .doc { background:#fff; border-radius:16px; padding:24px 20px; box-shadow:0 1px 3px rgba(0,0,0,.05); font-size:14px; line-height:1.75; }
+  .doc h2 { text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:18px; }
+  .doc table { width:100%; border-collapse:collapse; margin-bottom:16px; font-size:13px; }
+  .doc th, .doc td { border:1px solid #bbb; padding:7px 8px; text-align:left; }
+  .doc th { background:#f2f2f2; width:26%; font-weight:600; }
+  .doc .body p { margin-bottom:10px; }
+  .doc .body ol { padding-left:20px; margin-bottom:10px; }
+  .doc .body li { margin-bottom:6px; }
+  .doc .foot { margin-top:22px; text-align:center; }
+  .doc .foot .date { margin-bottom:14px; }
+  .doc .sigline { display:flex; justify-content:flex-end; align-items:center; gap:8px; }
+  .doc .sigline img { height:56px; }
+  .doc .sigline .ph { color:#aaa; font-size:12px; }
+  .doc .to { margin-top:20px; text-align:center; font-weight:700; font-size:15px; }
+
+  .agree { display:flex; align-items:flex-start; gap:10px; margin:18px 2px 14px; font-size:14px; line-height:1.5; cursor:pointer; }
+  .agree input { width:20px; height:20px; accent-color:var(--red); flex-shrink:0; margin-top:1px; }
+  .padhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .padhead b { font-size:15px; }
+  .padhead button { border:0; background:none; color:var(--sub); font-size:13px; font-family:inherit; text-decoration:underline; cursor:pointer; }
+  .pad { position:relative; background:#fff; border:1.5px dashed #c7c7cc; border-radius:12px; height:180px; }
+  .pad canvas { width:100%; height:100%; display:block; touch-action:none; border-radius:12px; }
+  .pad .hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#c7c7cc; font-size:15px; pointer-events:none; }
+
+  .done { text-align:center; padding:36px 20px; }
+  .done .ic { width:72px; height:72px; border-radius:50%; background:#e8f7ee; color:#1a9f4b; font-size:38px; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
+  .done .row { display:flex; justify-content:space-between; font-size:14px; padding:10px 0; border-top:1px solid var(--line); text-align:left; }
+  .done .row:first-of-type { margin-top:20px; }
+  .done .row span { color:var(--sub); }
+
+  .loading { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:99; }
+  .loading.on { display:flex; }
+  .loading div { background:#fff; border-radius:14px; padding:22px 28px; font-size:15px; display:flex; align-items:center; gap:12px; }
+  .spin { width:22px; height:22px; border:3px solid #eee; border-top-color:var(--red); border-radius:50%; animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+
+  /* PDF 캡처용 (화면 밖, A4 폭 고정) */
+  #printArea { position:fixed; left:-10000px; top:0; width:794px; background:#fff; }
+  #printArea .doc { border-radius:0; box-shadow:none; padding:64px 70px; font-size:15px; }
+  #printArea .doc h2 { font-size:26px; margin-bottom:28px; }
+  #printArea .doc table { font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="course" id="courseName"></div>
+    <h1>출결 확인 · 서약서 서명</h1>
+    <div class="steps"><span class="on"></span><span></span><span></span></div>
+  </header>
+
+  <main>
+    <!-- STEP 1. ID -->
+    <section class="screen on" id="s1">
+      <div class="card">
+        <div class="title">ID를 입력해주세요</div>
+        <div class="desc">회사 이메일 주소의 @ 앞부분만 입력하면 됩니다.</div>
+        <div class="idbox">
+          <input id="idInput" type="text" placeholder="hong.gildong" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="dom">@lge.com</span>
+        </div>
+        <div class="err" id="err1"></div>
+        <button class="btn" id="btn1">다음</button>
+      </div>
+    </section>
+
+    <!-- STEP 2. 패스코드 -->
+    <section class="screen" id="s2">
+      <div class="card">
+        <div class="who"><div class="av" id="av"></div><div><b id="whoName"></b><small id="whoDept"></small><small id="whoSch" style="display:block;color:var(--red);font-weight:600;margin-top:2px"></small></div></div>
+        <div class="title">출결 패스코드</div>
+        <div class="desc">강의장에 안내된 숫자 4자리를 입력해주세요.</div>
+        <input id="codeInput" class="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code">
+        <div class="err" id="err2"></div>
+        <button class="btn" id="btn2" disabled>출결 확인</button>
+        <button class="btn ghost" onclick="reset()">본인이 아닌가요? 처음으로</button>
+      </div>
+    </section>
+
+    <!-- STEP 3. 서약서 -->
+    <section class="screen" id="s3">
+      <div class="doc" id="docView"></div>
+      <label class="agree"><input type="checkbox" id="agree"> 위 서약서의 내용을 모두 확인하였으며, 이에 동의합니다.</label>
+      <div class="card">
+        <div class="padhead"><b>서명</b><button onclick="sig.clear()">다시 쓰기</button></div>
+        <div class="pad"><canvas id="sigCanvas"></canvas><div class="hint" id="sigHint">이곳에 서명해주세요</div></div>
+        <div class="err" id="err3"></div>
+        <button class="btn" id="btn3">서명 제출</button>
+      </div>
+    </section>
+
+    <!-- STEP 4. 완료 -->
+    <section class="screen" id="s4">
+      <div class="card done">
+        <div class="ic">✓</div>
+        <div class="title">출결 및 서약 완료</div>
+        <div class="desc" style="margin-bottom:0"><b id="doneName"></b>님, 제출이 완료되었습니다.</div>
+        <div class="row"><span>출결 확인</span><b id="doneCheckin"></b></div>
+        <div class="row"><span>서약서 제출</span><b id="doneSigned"></b></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="printArea"><div class="doc" id="docPrint"></div></div>
+<div class="loading" id="loading"><div><div class="spin"></div><span id="loadingMsg">확인 중...</span></div></div>
+
+<script>
+/* ═════════ 설정 ═════════ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxVUlMleS4oyBTjNz1TFnuIlNQEJnC5IOW8a5gbo1V_vsXGd_5UK9_bMUZhxSFzfOTN/exec';
+const COURSE_NAME = '구매 임직원 대상 공정거래 교육';
+
+/* 서약서 내용 — 받은 파일 내용으로 교체 */
+const PLEDGE = {
+  title: '서 약 서',
+  body: `
+    <p>본인은 「${COURSE_NAME}」에 참가함에 있어 다음 사항을 성실히 준수할 것을 서약합니다.</p>
+    <ol>
+      <li>(서약 항목 1 — 파일 받으면 교체)</li>
+      <li>(서약 항목 2)</li>
+      <li>(서약 항목 3)</li>
+    </ol>
+    <p>상기 사항을 위반할 경우 회사 규정에 따른 조치를 감수하겠습니다.</p>
+  `,
+  to: 'LG전자 주식회사 귀중'
+};
+
+/* ═════════ 상태 ═════════ */
+let me = null;     // {id, name, dept, checkinAt, signedAt}
+let code = '';
+
+const $ = id => document.getElementById(id);
+$('courseName').textContent = COURSE_NAME;
+
+async function api(payload) {
+  const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(payload) }); // text/plain → preflight 없음
+  return res.json();
+}
+function loading(on, msg) { $('loadingMsg').textContent = msg || '확인 중...'; $('loading').classList.toggle('on', on); }
+function go(n) {
+  document.querySelectorAll('.screen').forEach((s, i) => s.classList.toggle('on', i === n - 1));
+  document.querySelectorAll('.steps span').forEach((s, i) => s.classList.toggle('on', i < Math.min(n, 3)));
+  window.scrollTo(0, 0);
+  if (n === 3) setTimeout(() => sig.resize(), 50);
+}
+function reset() {
+  me = null; code = '';
+  $('idInput').value = ''; $('codeInput').value = ''; $('btn2').disabled = true;
+  ['err1','err2','err3'].forEach(e => $(e).textContent = '');
+  go(1);
+}
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+/* ═════════ STEP 1. ID 조회 ═════════ */
+$('btn1').onclick = async () => {
+  const id = $('idInput').value.trim().toLowerCase().replace(/@.*$/, '');
+  if (!id) { $('err1').textContent = 'ID를 입력해주세요.'; return; }
+  $('err1').textContent = '';
+  loading(true, '명단 확인 중...');
+  try {
+    const r = await api({ action: 'lookup', id });
+    if (!r.ok) { $('err1').textContent = r.msg; return; }
+    me = r.person;
+    $('av').textContent = me.name.slice(-2);
+    $('whoName').textContent = me.name;
+    $('whoDept').textContent = `${me.group} · ${me.dept} · ${me.id}@lge.com`;
+    $('whoSch').textContent = me.schedule ? `📍 ${me.schedule.place} · ${me.schedule.label} 교육` : '';
+    go(2);
+    setTimeout(() => $('codeInput').focus(), 300);
+  } catch (e) {
+    $('err1').textContent = '네트워크 오류입니다. 잠시 후 다시 시도해주세요.';
+  } finally { loading(false); }
+};
+$('idInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn1').click(); });
+
+/* ═════════ STEP 2. 패스코드 ═════════ */
+$('codeInput').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+  $('btn2').disabled = e.target.value.length !== 4;
+  if (e.target.value.length === 4) $('btn2').click();
+});
+$('btn2').onclick = async () => {
+  if ($('btn2').disabled || $('loading').classList.contains('on')) return;
+  const c = $('codeInput').value;
+  $('err2').textContent = '';
+  loading(true, '출결 확인 중...');
+  try {
+    const r = await api({ action: 'checkin', id: me.id, code: c });
+    if (!r.ok) {
+      $('err2').textContent = r.msg;
+      $('codeInput').value = ''; $('btn2').disabled = true; $('codeInput').focus();
+      return;
+    }
+    me = r.person; code = c;
+    if (me.signedAt) return showDone();
+    renderDoc();
+    go(3);
+  } catch (e) {
+    $('err2').textContent = '네트워크 오류입니다. 잠시 후 다시 시도해주세요.';
+  } finally { loading(false); }
+};
+
+/* ═════════ STEP 3. 서약서 ═════════ */
+function docHtml(sigSrc) {
+  return `
+    <h2>${PLEDGE.title}</h2>
+    <table>
+      <tr><th>소속</th><td>${esc(me.group)} · ${esc(me.dept)}</td></tr>
+      <tr><th>성명</th><td>${esc(me.name)}</td></tr>
+      <tr><th>ID</th><td>${esc(me.id)}@lge.com</td></tr>
+      <tr><th>교육과정</th><td>${esc(COURSE_NAME)}</td></tr>
+      ${me.schedule ? `<tr><th>교육일시·장소</th><td>${esc(me.schedule.label)} · ${esc(me.schedule.place)}</td></tr>` : ''}
+    </table>
+    <div class="body">${PLEDGE.body}</div>
+    <div class="foot">
+      <div class="date">${today()}</div>
+      <div class="sigline">서약자 &nbsp;<b>${esc(me.name)}</b> &nbsp;
+        ${sigSrc ? `<img src="${sigSrc}">` : '<span class="ph">(서명)</span>'}
+      </div>
+    </div>
+    <div class="to">${PLEDGE.to}</div>`;
+}
+function renderDoc() { $('docView').innerHTML = docHtml(null); }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* 서명 패드 */
+const sig = (() => {
+  const cv = $('sigCanvas'), ctx = cv.getContext('2d');
+  let drawing = false, strokes = 0, last = null;
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+    strokes = 0; $('sigHint').style.display = '';
+  }
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    drawing = true; last = pos(e);
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill();
+    strokes++; $('sigHint').style.display = 'none';
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return; e.preventDefault();
+    const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cv.addEventListener(t, () => drawing = false));
+  window.addEventListener('resize', () => { if ($('s3').classList.contains('on') && !strokes) resize(); });
+  return {
+    resize,
+    clear: resize,
+    isEmpty: () => strokes === 0,
+    dataUrl: () => trim(cv)
+  };
+})();
+
+// 서명 여백 잘라내기
+function trim(cv) {
+  const ctx = cv.getContext('2d'), { width: w, height: h } = cv;
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const pad = 10, sx = Math.max(0, x0 - pad), sy = Math.max(0, y0 - pad);
+  const sw = Math.min(w, x1 + pad) - sx, sh = Math.min(h, y1 + pad) - sy;
+  const out = document.createElement('canvas'); out.width = sw; out.height = sh;
+  out.getContext('2d').drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+  return out.toDataURL('image/png');
+}
+
+$('btn3').onclick = async () => {
+  $('err3').textContent = '';
+  if (!$('agree').checked) { $('err3').textContent = '서약서 내용 동의에 체크해주세요.'; return; }
+  if (sig.isEmpty()) { $('err3').textContent = '서명을 해주세요.'; return; }
+
+  $('btn3').disabled = true;
+  loading(true, '서약서 생성 중...');
+  try {
+    const pdf = await makePdf(sig.dataUrl());
+    loading(true, '제출 중...');
+    const r = await api({ action: 'sign', id: me.id, code, pdf });
+    if (!r.ok) { $('err3').textContent = r.msg; return; }
+    me = r.person;
+    showDone();
+  } catch (e) {
+    console.error(e);
+    $('err3').textContent = '제출 중 오류가 발생했습니다. 다시 시도해주세요.';
+  } finally { loading(false); $('btn3').disabled = false; }
+};
+
+async function makePdf(sigSrc) {
+  $('docPrint').innerHTML = docHtml(sigSrc);
+  await new Promise(r => { const img = $('docPrint').querySelector('img'); img.complete ? r() : (img.onload = r); });
+  const canvas = await html2canvas($('docPrint'), { scale: 2, backgroundColor: '#fff', useCORS: true });
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pw = 210, ph = 297, ih = canvas.height * pw / canvas.width;
+  const img = canvas.toDataURL('image/jpeg', 0.9);
+  let y = 0;
+  pdf.addImage(img, 'JPEG', 0, y, pw, ih);
+  while (ih + y > ph + 1) { y -= ph; pdf.addPage(); pdf.addImage(img, 'JPEG', 0, y, pw, ih); }
+  $('docPrint').innerHTML = '';
+  return pdf.output('datauristring');
+}
+
+/* ═════════ STEP 4. 완료 ═════════ */
+function showDone() {
+  $('doneName').textContent = me.name;
+  $('doneCheckin').textContent = me.checkinAt || '-';
+  $('doneSigned').textContent = me.signedAt || '-';
+  go(4);
+  document.querySelectorAll('.steps span').forEach(s => s.classList.add('on'));
+}
+</script>
+</body>
+</html>
