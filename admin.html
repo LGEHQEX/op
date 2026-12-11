@@ -104,6 +104,7 @@
       <div class="tools">
         <div class="chips" id="chips"></div>
         <input type="text" id="q" placeholder="이름 · 소속 · 이메일 · 사번 검색" oninput="render()">
+        <select id="dept" onchange="render(); renderFeed()"><option value="">전체 소속</option></select>
         <select id="f" onchange="render()">
           <option value="all">전체 상태</option>
           <option value="nocheck">출결 미완료</option>
@@ -245,11 +246,31 @@ function pick(g) {
   render(); renderFeed();
 }
 
+// 소속 필터: 선택한 본부의 소속 목록으로 드롭다운 갱신 (선택값 유지)
+function buildDeptOptions() {
+  const el = $('dept'), cur = el.value, m = {};
+  DATA.list.forEach(x => {
+    if (sel !== 'ALL' && x.group !== sel) return;
+    const d = x.dept || '(소속 없음)';
+    m[d] = m[d] || { t: 0, c: 0 }; m[d].t++; if (x.checkinAt) m[d].c++;
+  });
+  const keys = Object.keys(m).sort((a, b) => a.localeCompare(b, 'ko'));
+  el.innerHTML = '<option value="">전체 소속</option>' +
+    keys.map(d => `<option value="${esc(d)}">${esc(d)} (${m[d].c}/${m[d].t})</option>`).join('');
+  el.value = keys.includes(cur) ? cur : '';
+}
+function inScope(x) {
+  if (sel !== 'ALL' && x.group !== sel) return false;
+  const d = $('dept').value;
+  return !d || (x.dept || '(소속 없음)') === d;
+}
+
 function render() {
   if (!DATA) return;
+  buildDeptOptions();
   const q = $('q').value.trim().toLowerCase(), f = $('f').value, now = Date.now();
   let rows = DATA.list.filter(x => {
-    if (sel !== 'ALL' && x.group !== sel) return false;
+    if (!inScope(x)) return false;
     if (q && ![x.name, x.id, x.dept, x.empno].join(' ').toLowerCase().includes(q)) return false;
     if (f === 'nocheck') return !x.checkinAt;
     if (f === 'nosign') return !x.signedAt;
@@ -269,15 +290,15 @@ function render() {
       <td>${x.fileUrl ? `<a href="${esc(x.fileUrl)}" target="_blank">PDF</a>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="8" style="text-align:center;color:#aeaeb2;padding:30px">해당 인원 없음</td></tr>';
 
-  const base = DATA.list.filter(x => sel === 'ALL' || x.group === sel);
-  $('sum').textContent = `${sel === 'ALL' ? '전체' : sel} ${base.length}명 · 출결 ${base.filter(x => x.checkinAt).length} · 서약 ${base.filter(x => x.signedAt).length} · 미출결 ${base.filter(x => !x.checkinAt).length}` + (rows.length !== base.length ? ` (표시 ${rows.length}명)` : '');
+  const base = DATA.list.filter(inScope);
+  $('sum').textContent = `${sel === 'ALL' ? '전체' : sel}${$('dept').value ? ' · ' + $('dept').value : ''} ${base.length}명 · 출결 ${base.filter(x => x.checkinAt).length} · 서약 ${base.filter(x => x.signedAt).length} · 미출결 ${base.filter(x => !x.checkinAt).length}` + (rows.length !== base.length ? ` (표시 ${rows.length}명)` : '');
 }
 
 function renderFeed() {
   if (!DATA) return;
   const now = Date.now(), ev = [];
   DATA.list.forEach(x => {
-    if (sel !== 'ALL' && x.group !== sel) return;
+    if (!inScope(x)) return;
     if (x.checkinAt) ev.push({ t: x.checkinAt, x, what: '출결', c: 'y' });
     if (x.signedAt) ev.push({ t: x.signedAt, x, what: '서약', c: 's' });
   });
