@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공정거래 교육 출결 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --red:#A50034; --ink:#1d1d1f; --sub:#6e6e73; --line:#e5e5ea; --bg:#f5f5f7; --ok:#1a9f4b; --sign:#2b6cd4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Pretendard',-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--red); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; gap:12px; position:sticky; top:0; z-index:10; }
+  header h1 { font-size:18px; }
+  .live { display:flex; align-items:center; gap:7px; font-size:13px; opacity:.95; margin-left:auto; }
+  .live i { width:8px; height:8px; border-radius:50%; background:#5dff9a; animation:blink 1.6s infinite; }
+  .live.off i { background:#ffb3b3; animation:none; }
+  @keyframes blink { 50% { opacity:.25; } }
+  header button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-family:inherit; cursor:pointer; }
+  .wrap { max-width:1200px; margin:0 auto; padding:20px 24px 40px; }
+  .card { background:#fff; border-radius:14px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .login { max-width:360px; margin:80px auto; }
+  .login h2 { font-size:18px; margin-bottom:14px; }
+  input[type=password], input[type=text] { width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px 13px; font-size:15px; font-family:inherit; outline:0; }
+  input:focus { border-color:var(--red); }
+  .btn { border:0; border-radius:9px; padding:10px 14px; font-size:14px; font-weight:700; background:var(--red); color:#fff; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .btn.sub { background:#fff; color:var(--ink); border:1.5px solid var(--line); font-weight:600; }
+  .err { color:#d70015; font-size:12px; margin-top:6px; min-height:16px; }
+
+  /* 본부 카드 */
+  .groups { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+  @media (max-width:1000px) { .groups { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px)  { .groups { grid-template-columns:1fr; } }
+  .g { cursor:pointer; border:2px solid transparent; transition:.15s; }
+  .g.sel { border-color:var(--red); }
+  .g .top { display:flex; justify-content:space-between; align-items:center; }
+  .g .name { font-size:20px; font-weight:800; }
+  .g .sch { font-size:12px; color:var(--sub); margin-top:2px; }
+  .g .today { color:var(--red); font-weight:700; }
+  .g .st { font-size:12px; color:var(--sub); margin-right:6px; }
+  .sw { position:relative; width:46px; height:26px; background:#c7c7cc; border-radius:13px; cursor:pointer; transition:.2s; flex-shrink:0; }
+  .sw::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:.2s; }
+  .sw.on { background:var(--ok); } .sw.on::after { left:23px; }
+  .pc { font-size:40px; font-weight:800; letter-spacing:10px; color:var(--red); margin:8px 0 10px; }
+  .pcrow { display:flex; gap:6px; }
+  .pcrow input { flex:1; min-width:0; text-align:center; font-size:16px; letter-spacing:4px; font-weight:700; padding:9px; }
+  .pcrow .btn { padding:9px 10px; font-size:13px; }
+  .bar { margin-top:12px; font-size:13px; }
+  .bar .lbl { display:flex; justify-content:space-between; margin-bottom:4px; }
+  .bar .lbl span { color:var(--sub); }
+  .bar .track { height:7px; background:var(--bg); border-radius:4px; overflow:hidden; }
+  .bar .fill { height:100%; border-radius:4px; transition:width .5s; }
+
+  /* 목록 */
+  .layout { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:start; }
+  @media (max-width:1000px) { .layout { grid-template-columns:1fr; } }
+  .tools { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; align-items:center; }
+  .chips { display:flex; gap:6px; }
+  .chip { border:1.5px solid var(--line); background:#fff; border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tools input { flex:1; min-width:160px; padding:8px 12px; font-size:14px; }
+  .tools select { border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; font-family:inherit; font-size:13px; background:#fff; }
+  .sum { font-size:13px; color:var(--sub); margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:var(--sub); font-weight:600; font-size:12px; padding:9px 8px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
+  td { padding:9px 8px; border-bottom:1px solid var(--line); }
+  tr.new td { animation:hl 3s ease-out; background:#fff8db; }
+  @keyframes hl { from { background:#ffe58a; } }
+  .tbl { max-height:640px; overflow:auto; }
+  .gb { font-size:11px; font-weight:700; background:var(--bg); padding:2px 7px; border-radius:5px; }
+  .b { display:inline-block; padding:3px 8px; border-radius:6px; font-size:12px; font-weight:600; }
+  .b.y { background:#e8f7ee; color:var(--ok); } .b.s { background:#e9f1fd; color:var(--sign); } .b.n { background:#f2f2f7; color:#aeaeb2; }
+  td a { color:var(--red); font-size:13px; }
+
+  /* 실시간 피드 */
+  .feed h3 { font-size:14px; margin-bottom:10px; }
+  .feed ul { list-style:none; max-height:640px; overflow:auto; }
+  .feed li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; align-items:center; }
+  .feed li.new { animation:hl 3s ease-out; }
+  .feed .t { color:var(--sub); font-variant-numeric:tabular-nums; width:42px; flex-shrink:0; }
+  .feed .who { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .feed .empty { color:#aeaeb2; padding:20px 0; text-align:center; }
+  #app { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>구매 임직원 대상 공정거래 교육 · 출결 관리</h1>
+  <div class="live off" id="live" style="display:none"><i></i><span id="liveTxt">연결 중</span></div>
+  <button id="logout" style="display:none" onclick="logout()">로그아웃</button>
+</header>
+
+<div class="card login" id="loginBox">
+  <h2>관리자 로그인</h2>
+  <input type="password" id="pw" placeholder="관리자 비밀번호">
+  <div class="err" id="loginErr"></div>
+  <button class="btn" style="width:100%;padding:12px" onclick="login()">로그인</button>
+</div>
+
+<div class="wrap" id="app">
+  <div class="groups" id="groups"></div>
+
+  <div class="layout">
+    <div class="card">
+      <div class="tools">
+        <div class="chips" id="chips"></div>
+        <input type="text" id="q" placeholder="이름 · 소속 · 이메일 · 사번 검색" oninput="render()">
+        <select id="f" onchange="render()">
+          <option value="all">전체 상태</option>
+          <option value="nocheck">출결 미완료</option>
+          <option value="nosign">서약 미완료</option>
+          <option value="done">모두 완료</option>
+        </select>
+        <select id="sort" onchange="render()">
+          <option value="recent">최근 출결순</option>
+          <option value="name">이름순</option>
+        </select>
+      </div>
+      <div class="sum" id="sum"></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>본부</th><th>이름</th><th>소속</th><th>이메일</th><th>사번</th><th>출결</th><th>서약</th><th>파일</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card feed">
+      <h3>실시간 출결 피드</h3>
+      <ul id="feed"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxpiMdVGIBQVGCJY7LqMNo6GfxcEG2M4ZwFEMS7iTdkcxmSM5tWv1U3Gs6UHzJQe36-/exec';
+const POLL_MS = 10000;          // 자동 갱신 주기 (10초)
+const HIGHLIGHT_MS = 60000;     // 새 출결 강조 유지 시간 (1분)
+
+let PW = '', DATA = null, timer = null, lastOk = 0, sel = 'ALL', built = false, first = true;
+const seen = {};    // key → checkinAt|signedAt
+const fresh = {};   // key → 새로 감지된 시각
+const $ = id => document.getElementById(id);
+const key = x => x.group + ':' + x.id;
+
+async function api(p) {
+  const r = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(Object.assign({ pw: PW }, p)) });
+  return r.json();
+}
+function ss(k, v) { try { v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+function sg(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ───── 로그인 / 폴링 ───── */
+async function login() {
+  PW = $('pw').value;
+  $('loginErr').textContent = '';
+  try {
+    const r = await api({ action: 'adminGet' });
+    if (!r.ok) { $('loginErr').textContent = r.msg; return; }
+    ss('adminPw', PW);
+    $('loginBox').style.display = 'none'; $('app').style.display = 'block';
+    $('logout').style.display = ''; $('live').style.display = '';
+    apply(r);
+    startPoll();
+  } catch (e) { $('loginErr').textContent = '연결 오류: GAS_URL을 확인하세요.'; }
+}
+function logout() { ss('adminPw'); location.reload(); }
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+function startPoll() { clearInterval(timer); timer = setInterval(load, POLL_MS); }
+async function load() {
+  try { const r = await api({ action: 'adminGet' }); if (r.ok) apply(r); } catch (e) {}
+}
+// 탭이 안 보이면 폴링 중지 → 다시 보이면 즉시 갱신
+document.addEventListener('visibilitychange', () => {
+  if (!DATA) return;
+  if (document.hidden) clearInterval(timer); else { load(); startPoll(); }
+});
+// 갱신 상태 표시
+setInterval(() => {
+  if (!lastOk) return;
+  const s = Math.round((Date.now() - lastOk) / 1000);
+  $('live').classList.toggle('off', s > POLL_MS / 1000 * 3);
+  $('liveTxt').textContent = s > POLL_MS / 1000 * 3 ? `연결 지연 (${s}초 전)` : `실시간 · ${s}초 전 갱신`;
+}, 1000);
+
+/* ───── 데이터 반영 ───── */
+function apply(r) {
+  DATA = r; lastOk = Date.now();
+  const now = Date.now();
+  r.list.forEach(x => {
+    const k = key(x), v = x.checkinAt + '|' + x.signedAt;
+    if (!first && seen[k] !== undefined && seen[k] !== v) fresh[k] = now;
+    seen[k] = v;
+  });
+  first = false;
+  if (!built) buildCards(r.order);
+  r.order.forEach(updateCard);
+  render(); renderFeed();
+}
+
+function buildCards(order) {
+  $('groups').innerHTML = order.map(g => `
+    <div class="card g" id="g_${g}" onclick="pick('${g}')">
+      <div class="top">
+        <div><div class="name">${g}</div><div class="sch" id="sc_${g}"></div></div>
+        <div style="display:flex;align-items:center"><span class="st" id="st_${g}"></span>
+          <div class="sw" id="sw_${g}" onclick="event.stopPropagation();toggleOpen('${g}')"></div></div>
+      </div>
+      <div class="pc" id="pc_${g}">----</div>
+      <div class="pcrow" onclick="event.stopPropagation()">
+        <input type="text" id="in_${g}" inputmode="numeric" maxlength="4" placeholder="새 코드">
+        <button class="btn sub" onclick="randomPc('${g}')">랜덤</button>
+        <button class="btn" onclick="savePc('${g}')">변경</button>
+      </div>
+      <div class="err" id="er_${g}"></div>
+      <div class="bar"><div class="lbl"><b>출결</b><span id="cb_${g}"></span></div><div class="track"><div class="fill" id="cf_${g}" style="background:var(--ok)"></div></div></div>
+      <div class="bar"><div class="lbl"><b>서약</b><span id="sb_${g}"></span></div><div class="track"><div class="fill" id="sf_${g}" style="background:var(--sign)"></div></div></div>
+    </div>`).join('');
+  $('chips').innerHTML = ['ALL'].concat(order).map(g =>
+    `<button class="chip" data-g="${g}" onclick="pick('${g}')">${g === 'ALL' ? '전체' : g}</button>`).join('');
+  built = true;
+  const todays = order.filter(g => DATA.groups[g].schedule && DATA.groups[g].schedule.date === todayStr());
+  pick(todays.length === 1 ? todays[0] : 'ALL');
+}
+
+function updateCard(g) {
+  const d = DATA.groups[g], s = d.stats, pct = n => s.total ? Math.round(n / s.total * 100) : 0;
+  const sc = d.schedule, isToday = sc && sc.date === todayStr();
+  $('sc_' + g).innerHTML = sc ? `${esc(sc.place)} · ${esc(sc.label)}${isToday ? ' <span class="today">· 오늘</span>' : ''}` : '';
+  $('pc_' + g).textContent = d.passcode;
+  $('sw_' + g).classList.toggle('on', d.open);
+  $('st_' + g).textContent = d.open ? '접수 중' : '닫힘';
+  $('cb_' + g).textContent = `${s.checkin} / ${s.total} (${pct(s.checkin)}%)`;
+  $('sb_' + g).textContent = `${s.signed} / ${s.total} (${pct(s.signed)}%)`;
+  $('cf_' + g).style.width = pct(s.checkin) + '%';
+  $('sf_' + g).style.width = pct(s.signed) + '%';
+}
+
+function pick(g) {
+  sel = sel === g && g !== 'ALL' ? 'ALL' : g;   // 같은 카드 다시 누르면 전체로
+  document.querySelectorAll('.g').forEach(el => el.classList.toggle('sel', el.id === 'g_' + sel));
+  document.querySelectorAll('.chip').forEach(el => el.classList.toggle('on', el.dataset.g === sel));
+  render(); renderFeed();
+}
+
+function render() {
+  if (!DATA) return;
+  const q = $('q').value.trim().toLowerCase(), f = $('f').value, now = Date.now();
+  let rows = DATA.list.filter(x => {
+    if (sel !== 'ALL' && x.group !== sel) return false;
+    if (q && ![x.name, x.id, x.dept, x.empno].join(' ').toLowerCase().includes(q)) return false;
+    if (f === 'nocheck') return !x.checkinAt;
+    if (f === 'nosign') return !x.signedAt;
+    if (f === 'done') return x.checkinAt && x.signedAt;
+    return true;
+  });
+  if ($('sort').value === 'recent') {
+    rows.sort((a, b) => (b.checkinAt || '').localeCompare(a.checkinAt || '') || a.name.localeCompare(b.name, 'ko'));
+  } else {
+    rows.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  }
+  const badge = (t, c) => t ? `<span class="b ${c}" title="${t}">${t.slice(11, 16)}</span>` : '<span class="b n">미완료</span>';
+  $('tb').innerHTML = rows.map(x => `
+    <tr class="${now - (fresh[key(x)] || 0) < HIGHLIGHT_MS ? 'new' : ''}">
+      <td><span class="gb">${x.group}</span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.dept)}</td><td>${esc(x.email || x.id)}</td><td>${esc(x.empno)}</td>
+      <td>${badge(x.checkinAt, 'y')}</td><td>${badge(x.signedAt, 's')}</td>
+      <td>${x.fileUrl ? `<a href="${esc(x.fileUrl)}" target="_blank">PDF</a>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="8" style="text-align:center;color:#aeaeb2;padding:30px">해당 인원 없음</td></tr>';
+
+  const base = DATA.list.filter(x => sel === 'ALL' || x.group === sel);
+  $('sum').textContent = `${sel === 'ALL' ? '전체' : sel} ${base.length}명 · 출결 ${base.filter(x => x.checkinAt).length} · 서약 ${base.filter(x => x.signedAt).length} · 미출결 ${base.filter(x => !x.checkinAt).length}` + (rows.length !== base.length ? ` (표시 ${rows.length}명)` : '');
+}
+
+function renderFeed() {
+  if (!DATA) return;
+  const now = Date.now(), ev = [];
+  DATA.list.forEach(x => {
+    if (sel !== 'ALL' && x.group !== sel) return;
+    if (x.checkinAt) ev.push({ t: x.checkinAt, x, what: '출결', c: 'y' });
+    if (x.signedAt) ev.push({ t: x.signedAt, x, what: '서약', c: 's' });
+  });
+  ev.sort((a, b) => b.t.localeCompare(a.t));
+  $('feed').innerHTML = ev.slice(0, 50).map(e => `
+    <li class="${now - (fresh[key(e.x)] || 0) < HIGHLIGHT_MS ? 'new' : ''}">
+      <span class="t">${e.t.slice(11, 16)}</span>
+      <span class="who"><span class="gb">${e.x.group}</span> <b>${esc(e.x.name)}</b> <span style="color:var(--sub)">${esc(e.x.dept)}</span></span>
+      <span class="b ${e.c}">${e.what}</span></li>`).join('') || '<li class="empty">아직 출결 기록이 없습니다</li>';
+}
+
+/* ───── 설정 변경 ───── */
+function randomPc(g) { $('in_' + g).value = String(Math.floor(Math.random() * 10000)).padStart(4, '0'); }
+async function savePc(g) {
+  const v = $('in_' + g).value.trim();
+  $('er_' + g).textContent = '';
+  if (!/^\d{4}$/.test(v)) { $('er_' + g).textContent = '숫자 4자리를 입력하세요.'; return; }
+  const r = await api({ action: 'adminSet', group: g, passcode: v });
+  if (!r.ok) { $('er_' + g).textContent = r.msg; return; }
+  $('in_' + g).value = ''; apply(r);
+}
+async function toggleOpen(g) {
+  const r = await api({ action: 'adminSet', group: g, open: !DATA.groups[g].open });
+  if (!r.ok) { $('er_' + g).textContent = r.msg; return; }
+  apply(r);
+}
+
+// 새로고침해도 로그인 유지 (탭 닫으면 해제)
+const saved = sg('adminPw');
+if (saved) { $('pw').value = saved; login(); }
+</script>
+</body>
+</html>
