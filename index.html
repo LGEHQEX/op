@@ -60,6 +60,7 @@
   .padhead button { border:0; background:none; color:var(--sub); font-size:13px; font-family:inherit; text-decoration:underline; cursor:pointer; }
   .emp { width:100%; border:1.5px solid var(--line); border-radius:12px; padding:14px; font-size:17px; font-family:inherit; outline:0; }
   .emp:focus { border-color:var(--red); }
+  .signote { font-size:13px; color:var(--red); font-weight:600; margin:-2px 0 8px; }
   .pad { position:relative; background:#fff; border:1.5px dashed #c7c7cc; border-radius:12px; height:180px; }
   .pad canvas { width:100%; height:100%; display:block; touch-action:none; border-radius:12px; }
   .pad .hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#c7c7cc; font-size:15px; pointer-events:none; }
@@ -123,7 +124,8 @@
         <div class="padhead"><b>사번</b></div>
         <input id="empInput" class="emp" type="text" inputmode="numeric" maxlength="20" placeholder="사번을 입력해주세요" autocomplete="off">
         <div class="padhead" style="margin-top:18px"><b>서명</b><button onclick="sig.clear()">다시 쓰기</button></div>
-        <div class="pad"><canvas id="sigCanvas"></canvas><div class="hint" id="sigHint">이곳에 서명해주세요</div></div>
+        <div class="signote">서명란을 벗어나지 않게 성함을 정자체로 적어주세요.</div>
+        <div class="pad"><canvas id="sigCanvas"></canvas><div class="hint" id="sigHint">성함을 정자체로 적어주세요</div></div>
         <div class="err" id="err3"></div>
         <button class="btn" id="btn3">서명 제출</button>
       </div>
